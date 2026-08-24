@@ -1,0 +1,30 @@
+서버 전송: scp나 FTP 툴을 이용해 가동할 jar 파일을 Ubuntu 서버의 /home/ubuntu/app/ 경로로 업로드합니다.
+
+서버에서 백그라운드 실행:
+nohup java -jar -Dspring.profiles.active=prod app.jar > apps.log 2>&1 &
+
+
+Nginx 환경 설정: /etc/nginx/sites-available/default 파일을 열어 아래와 같이 리버스 프록시 블록을 구성합니다.
+
+server {
+    listen 80;
+    server_name your_server_ip_or_domain;
+
+    # Front-end (React) 정적 파일 서빙
+    location / {
+        root /var/www/html;
+        index index.html index.htm;
+        try_files $uri $uri/ /index.html; # React Router 네이티브 라우팅 지원
+    }
+
+    # Back-end (Spring Boot) Reverse Proxy 설정
+    location /api {
+        proxy_pass http://localhost:8080; # Spring Boot 기본 포트
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+
+설정 후 sudo nginx -t로 문법 검사를 하고, 이상이 없다면 sudo systemctl restart nginx로 재시작합니다.

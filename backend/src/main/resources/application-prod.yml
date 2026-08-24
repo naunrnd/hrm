@@ -1,0 +1,16 @@
+spring:
+  jpa:
+    hibernate:
+      # 운영 스키마는 backend/sql/*.sql로 직접 관리한다. Hibernate가 스키마를 임의로
+      # 변경하지 않도록 validate로 고정한다.
+      ddl-auto: validate
+    show-sql: false
+
+cors:
+  # nginx가 프론트/백엔드를 동일 origin으로 프록시하므로 브라우저 CORS 프리플라이트 자체가
+  # 거의 발생하지 않는다. 다른 origin(예: 별도 도메인)에서 접근할 경우에만 지정한다.
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+
+logging:
+  level:
+    org.hibernate.SQL: warn

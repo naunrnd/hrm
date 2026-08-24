@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: rms-backend
+
+  threads:
+    virtual:
+      enabled: true
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:hrm_rms}
+    username: ${DB_USERNAME:hrm_user}
+    password: ${DB_PASSWORD:hrm_password}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        default_batch_fetch_size: 100
+    show-sql: false
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+server:
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  # 운영 환경에서는 반드시 JWT_SECRET 환경변수로 32바이트 이상의 값을 주입할 것.
+  secret: ${JWT_SECRET:dev-only-secret-key-please-override-in-production-32bytes+}
+  # refresh token(RefreshTokenService, DB 저장)을 도입했으므로 access token은 탈취 시
+  # 피해 범위를 줄이기 위해 다시 짧게(30분) 가져간다. 만료되면 axiosClient가 조용히
+  # /api/v1/auth/refresh로 재발급받아 이어가므로, 예전처럼 작성 중이던 폼(예: 평가 등록)이
+  # 날아가며 로그인 화면으로 튕기는 일은 refresh token마저 만료된 경우에만 발생한다.
+  expiration: ${JWT_EXPIRATION:1800000}
+  # refresh token 유효기간(기본 14일). 만료/폐기된 토큰은 재발급 시점에 정리된다
+  # (RefreshTokenService.issue 참고).
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:1209600000}
+
+cors:
+  allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+
+logging:
+  level:
+    org.hibernate.SQL: debug
