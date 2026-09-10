@@ -6,6 +6,7 @@ import type { BulkUploadResult } from '../types/bulkUpload'
 
 export interface ProjectListParams {
   title?: string
+  status?: ProjectStatus
   page?: number
   size?: number
 }
@@ -55,9 +56,11 @@ export async function bulkUploadProjects(file: File): Promise<BulkUploadResult> 
 }
 
 // 목록 화면에 걸린 검색 조건 그대로 전체 결과를 엑셀(.xlsx)로 내려받는다.
-export async function exportProjectsExcel(params: Pick<ProjectListParams, 'title'>): Promise<Blob> {
+export async function exportProjectsExcel(
+  params: Pick<ProjectListParams, 'title' | 'status'>,
+): Promise<Blob> {
   const { data } = await apiClient.get<Blob>('/projects/export', {
-    params: { title: params.title || undefined },
+    params: { title: params.title || undefined, status: params.status || undefined },
     responseType: 'blob',
   })
   return data

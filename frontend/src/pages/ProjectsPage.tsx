@@ -55,6 +55,8 @@ export function ProjectsPage() {
 
   const [titleQuery, setTitleQuery] = useState('')
   const [titleFilter, setTitleFilter] = useState('')
+  const [statusQuery, setStatusQuery] = useState<ProjectStatus | ''>('')
+  const [statusFilter, setStatusFilter] = useState<ProjectStatus | ''>('')
 
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<number | null>(null)
@@ -83,7 +85,7 @@ export function ProjectsPage() {
   function load() {
     setIsLoading(true)
     setError(null)
-    fetchProjects({ title: titleFilter || undefined, page, size: pageSize })
+    fetchProjects({ title: titleFilter || undefined, status: statusFilter || undefined, page, size: pageSize })
       .then((data) => {
         setProjects(data.content)
         setTotalPages(data.totalPages)
@@ -92,7 +94,7 @@ export function ProjectsPage() {
       .finally(() => setIsLoading(false))
   }
 
-  useEffect(load, [page, pageSize, titleFilter])
+  useEffect(load, [page, pageSize, titleFilter, statusFilter])
 
   function handlePageSizeChange(size: number) {
     setPageSize(size)
@@ -103,6 +105,7 @@ export function ProjectsPage() {
     e.preventDefault()
     setPage(0)
     setTitleFilter(titleQuery.trim())
+    setStatusFilter(statusQuery)
   }
 
   function openCreateForm() {
@@ -175,7 +178,7 @@ export function ProjectsPage() {
     setIsExporting(true)
     setExportError(null)
     try {
-      const blob = await exportProjectsExcel({ title: titleFilter || undefined })
+      const blob = await exportProjectsExcel({ title: titleFilter || undefined, status: statusFilter || undefined })
       const today = new Date().toISOString().slice(0, 10)
       saveBlobAsFile(blob, `프로젝트_목록_${today}.xlsx`)
     } catch (err) {
@@ -254,6 +257,20 @@ export function ProjectsPage() {
             placeholder="제목으로 검색"
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
           />
+        </FilterField>
+        <FilterField label="상태" className="min-w-[140px]">
+          <select
+            value={statusQuery}
+            onChange={(e) => setStatusQuery(e.target.value as ProjectStatus | '')}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+          >
+            <option value="">전체</option>
+            {PROJECT_STATUS_OPTIONS.map((option) => (
+              <option key={option} value={option}>
+                {projectStatusLabel[option]}
+              </option>
+            ))}
+          </select>
         </FilterField>
       </FilterBar>
 

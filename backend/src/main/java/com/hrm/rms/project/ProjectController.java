@@ -43,9 +43,10 @@ public class ProjectController {
 	@GetMapping("/api/v1/projects")
 	public ResponseEntity<PageResponse<ProjectResponse>> findAll(
 			@RequestParam(required = false) String title,
+			@RequestParam(required = false) ProjectStatus status,
 			@PageableDefault(size = 10) Pageable pageable,
 			Authentication authentication) {
-		return ResponseEntity.ok(projectService.findAll(title, pageable, authentication));
+		return ResponseEntity.ok(projectService.findAll(title, status, pageable, authentication));
 	}
 
 	@GetMapping("/api/v1/projects/{id}")
@@ -56,8 +57,9 @@ public class ProjectController {
 	// 목록 화면의 엑셀 다운로드. 화면에 걸린 검색 조건을 그대로 받아 페이징 없이 전체를 xlsx로 내려준다.
 	// ADMIN 전용(SecurityConfig)이므로 FREELANCER 노출 제한 없이 전체 프로젝트를 대상으로 한다.
 	@GetMapping("/api/v1/projects/export")
-	public ResponseEntity<byte[]> export(@RequestParam(required = false) String title) {
-		byte[] content = projectService.exportToExcel(title);
+	public ResponseEntity<byte[]> export(@RequestParam(required = false) String title,
+			@RequestParam(required = false) ProjectStatus status) {
+		byte[] content = projectService.exportToExcel(title, status);
 		return ResponseEntity.ok()
 				.header(HttpHeaders.CONTENT_DISPOSITION,
 						"attachment; filename*=UTF-8''" + encodeFilename("프로젝트_목록.xlsx"))

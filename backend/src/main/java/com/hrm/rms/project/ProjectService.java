@@ -52,17 +52,17 @@ public class ProjectService {
 	// 프로젝트까지 전부 노출할 필요가 없으므로, "모집중" 프로젝트와 본인이 이미 지원한
 	// 프로젝트만 조회되도록 제한한다. 지원 이력이 없어도(빈 결과라도) 정상적으로
 	// 빈 페이지를 반환해야 하며 예외가 발생해서는 안 된다.
-	public PageResponse<ProjectResponse> findAll(String title, Pageable pageable, Authentication authentication) {
+	public PageResponse<ProjectResponse> findAll(String title, ProjectStatus status, Pageable pageable,
+			Authentication authentication) {
 		if (isAdmin(authentication)) {
-			Page<Project> page = (title == null || title.isBlank())
-					? projectRepository.findAll(pageable)
-					: projectRepository.findByTitleContainingIgnoreCase(title, pageable);
+			Page<Project> page = projectRepository.findAll(
+					ProjectSpecification.filter(title, status, false, Set.of()), pageable);
 			return PageResponse.from(page.map(ProjectResponse::from));
 		}
 
 		Set<Long> appliedProjectIds = appliedProjectIds(authentication.getName());
 		Page<Project> page = projectRepository.findAll(
-				ProjectSpecification.filter(title, true, appliedProjectIds), pageable);
+				ProjectSpecification.filter(title, status, true, appliedProjectIds), pageable);
 		return PageResponse.from(page.map(ProjectResponse::from));
 	}
 
@@ -86,11 +86,9 @@ public class ProjectService {
 	}
 
 	// 목록 화면의 엑셀 다운로드 기능. ADMIN 전용 엔드포인트이므로 FREELANCER 노출 제한 없이
-	// title 조건에 맞는 전체 프로젝트를 페이징 없이 내려받는다.
-	public byte[] exportToExcel(String title) {
-		List<Project> projects = (title == null || title.isBlank())
-				? projectRepository.findAll()
-				: projectRepository.findByTitleContainingIgnoreCase(title, Pageable.unpaged()).getContent();
+	// title/status 조건에 맞는 전체 프로젝트를 페이징 없이 내려받는다.
+	public byte[] exportToExcel(String title, ProjectStatus status) {
+		List<Project> projects = projectRepository.findAll(ProjectSpecification.filter(title, status, false, Set.of()));
 
 		List<String> headers = List.of("제목", "발주처", "산업군", "역할", "담당업무", "내용",
 				"시작일", "종료일", "예산", "필요인원수", "상태");
