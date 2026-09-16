@@ -59,9 +59,17 @@ export async function exportFreelancersExcel(
   return data
 }
 
-// 프리랜서 상세화면의 "경력소개서 다운로드". 당사 사내양식(경력소개서) 워드 문서를 생성해 받는다.
+// 프리랜서 상세화면의 "경력소개서 다운로드(더나은양식)". 당사 사내양식(경력소개서) 워드 문서를 생성해 받는다.
 export async function downloadFreelancerCareerProfile(id: number): Promise<Blob> {
   const { data } = await apiClient.get<Blob>(`/freelancers/${id}/career-profile`, {
+    responseType: 'blob',
+  })
+  return data
+}
+
+// 프리랜서 상세화면의 "경력소개서 다운로드(핑거양식)". 고객사(핑거) 제출용 투입인력 이력사항 PPTX 문서를 생성해 받는다.
+export async function downloadFreelancerCareerProfilePptx(id: number): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(`/freelancers/${id}/career-profile-pptx`, {
     responseType: 'blob',
   })
   return data

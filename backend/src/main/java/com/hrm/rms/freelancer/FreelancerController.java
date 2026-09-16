@@ -3,6 +3,7 @@ package com.hrm.rms.freelancer;
 import com.hrm.rms.common.dto.PageResponse;
 import com.hrm.rms.common.excel.dto.BulkUploadResult;
 import com.hrm.rms.freelancer.careerprofile.CareerProfileDocumentService;
+import com.hrm.rms.freelancer.careerprofile.CareerProfilePptxDocumentService;
 import com.hrm.rms.freelancer.dto.FreelancerCreateRequest;
 import com.hrm.rms.freelancer.dto.FreelancerResponse;
 import com.hrm.rms.freelancer.dto.FreelancerSearchCondition;
@@ -32,11 +33,14 @@ public class FreelancerController {
 
 	private final FreelancerService freelancerService;
 	private final CareerProfileDocumentService careerProfileDocumentService;
+	private final CareerProfilePptxDocumentService careerProfilePptxDocumentService;
 
 	public FreelancerController(FreelancerService freelancerService,
-			CareerProfileDocumentService careerProfileDocumentService) {
+			CareerProfileDocumentService careerProfileDocumentService,
+			CareerProfilePptxDocumentService careerProfilePptxDocumentService) {
 		this.freelancerService = freelancerService;
 		this.careerProfileDocumentService = careerProfileDocumentService;
+		this.careerProfilePptxDocumentService = careerProfilePptxDocumentService;
 	}
 
 	@GetMapping("/api/v1/freelancers")
@@ -110,6 +114,19 @@ public class FreelancerController {
 				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodeFilename(filename))
 				.contentType(MediaType.parseMediaType(
 						"application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+				.body(content);
+	}
+
+	// 프리랜서 상세화면의 "경력소개서 다운로드(핑거양식)". 고객사(핑거) 제출용 투입인력 이력사항
+	// PPTX 템플릿에 맞춰 문서를 생성한다.
+	@GetMapping("/api/v1/freelancers/{id}/career-profile-pptx")
+	public ResponseEntity<byte[]> downloadCareerProfilePptx(@PathVariable Long id) {
+		byte[] content = careerProfilePptxDocumentService.generate(id);
+		String filename = careerProfilePptxDocumentService.buildFileName(id);
+		return ResponseEntity.ok()
+				.header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodeFilename(filename))
+				.contentType(MediaType.parseMediaType(
+						"application/vnd.openxmlformats-officedocument.presentationml.presentation"))
 				.body(content);
 	}
 

@@ -4,6 +4,7 @@ import {
   addFreelancerSkillsBatch,
   bulkUploadFreelancerSkills,
   downloadFreelancerCareerProfile,
+  downloadFreelancerCareerProfilePptx,
   fetchFreelancerById,
   removeFreelancerSkill,
   updateFreelancer,
@@ -198,6 +199,9 @@ export function FreelancerDetailPage() {
   const [isDownloadingCareerProfile, setIsDownloadingCareerProfile] = useState(false)
   const [careerProfileError, setCareerProfileError] = useState<string | null>(null)
 
+  const [isDownloadingCareerProfilePptx, setIsDownloadingCareerProfilePptx] = useState(false)
+  const [careerProfilePptxError, setCareerProfilePptxError] = useState<string | null>(null)
+
   const [newSkillIds, setNewSkillIds] = useState<number[]>([])
   const [newSkillLevel, setNewSkillLevel] = useState<SkillLevel>('BEGINNER')
   const [newSkillExperienceMonths, setNewSkillExperienceMonths] = useState('')
@@ -313,6 +317,20 @@ export function FreelancerDetailPage() {
       setCareerProfileError(extractErrorMessage(err, '경력소개서 생성에 실패했습니다.'))
     } finally {
       setIsDownloadingCareerProfile(false)
+    }
+  }
+
+  async function handleDownloadCareerProfilePptx() {
+    if (!freelancer) return
+    setIsDownloadingCareerProfilePptx(true)
+    setCareerProfilePptxError(null)
+    try {
+      const blob = await downloadFreelancerCareerProfilePptx(freelancerId)
+      saveBlobAsFile(blob, `${freelancer.name}_경력소개서_핑거양식.pptx`)
+    } catch (err) {
+      setCareerProfilePptxError(extractErrorMessage(err, '경력소개서(핑거양식) 생성에 실패했습니다.'))
+    } finally {
+      setIsDownloadingCareerProfilePptx(false)
     }
   }
 
@@ -596,7 +614,17 @@ export function FreelancerDetailPage() {
                     disabled={isDownloadingCareerProfile}
                     className="text-xs font-medium text-indigo-600 hover:text-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isDownloadingCareerProfile ? '생성 중...' : '경력소개서 다운로드'}
+                    {isDownloadingCareerProfile ? '생성 중...' : '경력소개서 다운로드(더나은양식)'}
+                  </button>
+                )}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={handleDownloadCareerProfilePptx}
+                    disabled={isDownloadingCareerProfilePptx}
+                    className="text-xs font-medium text-indigo-600 hover:text-indigo-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isDownloadingCareerProfilePptx ? '생성 중...' : '경력소개서 다운로드(핑거양식)'}
                   </button>
                 )}
                 {isAdmin && (
@@ -614,6 +642,12 @@ export function FreelancerDetailPage() {
             {careerProfileError && (
               <div className="mt-3">
                 <ErrorMessage message={careerProfileError} />
+              </div>
+            )}
+
+            {careerProfilePptxError && (
+              <div className="mt-3">
+                <ErrorMessage message={careerProfilePptxError} />
               </div>
             )}
 
